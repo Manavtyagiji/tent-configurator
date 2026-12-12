@@ -1,12 +1,6 @@
 import type { Asset, ModelDefinition, PanelDesign, PanelId, PanelMapping } from '../types';
 import { paintPanel } from './compositor';
 
-/**
- * Composes every 'atlas' panel of a model into the single texture the GLB material samples.
- * Each panel is rendered upright into its own cached canvas (only re-rendered when its design
- * object changes – the store is immutable so identity checks are enough), then blitted into
- * the atlas with the panel -> UV affine transform extracted from the model.
- */
 export class AtlasCompositor {
   readonly canvas: HTMLCanvasElement;
   private panelCache = new Map<PanelId, { design: PanelDesign; version: number; canvas: HTMLCanvasElement }>();
@@ -18,7 +12,6 @@ export class AtlasCompositor {
     this.ctx = this.canvas.getContext('2d')!;
   }
 
-  /** Pixel resolution used for a panel's intermediate canvas. */
   private panelPixels(m: PanelMapping) {
     const [mu, mv] = m.uvTransform!;
     const n = this.canvas.width;
@@ -43,10 +36,6 @@ export class AtlasCompositor {
     return c;
   }
 
-  /**
-   * @param version bump when something outside the design changed (image/font finished loading)
-   * @param highlight optional panel to outline (live editing feedback only, never printed)
-   */
   update(designs: Record<PanelId, PanelDesign>, assets: Record<string, Asset>, version: number, highlight?: PanelId | null) {
     const { ctx } = this;
     const n = this.canvas.width;
@@ -101,7 +90,6 @@ export class AtlasCompositor {
   }
 }
 
-/** Inverse lookup used for 3D picking: which panel (and where on it) does a UV coordinate belong to? */
 export function panelAtUV(model: ModelDefinition, u: number, v: number): { id: PanelId; x: number; y: number } | null {
   for (const [id, m] of Object.entries(model.panels)) {
     if (m.surface !== 'atlas' || !m.uvTransform) continue;

@@ -31,12 +31,12 @@ export default function App({ embedded }: { embedded: boolean }) {
         </aside>
         <section className="workspace">
           <div className="workspace-3d">
-            <Suspense fallback={<div className="viewer-loading"><div className="spinner" />Loading 3D…</div>}>
+            <Suspense fallback={<div className="viewer-loading"><div className="spinner" />Loading 3D...</div>}>
               <ProductViewer />
             </Suspense>
           </div>
           <div className="workspace-2d">
-            <Suspense fallback={<div className="viewer-loading">Loading editor…</div>}>
+            <Suspense fallback={<div className="viewer-loading">Loading editor...</div>}>
               <PanelEditor2D />
             </Suspense>
           </div>
@@ -77,7 +77,6 @@ function useKeyboardShortcuts() {
   }, [store]);
 }
 
-/** iframe integration: announce readiness, publish changes, accept commands from the host page. */
 function useEmbedSync(root: React.RefObject<HTMLDivElement | null>) {
   const { bridge } = useServices();
   const store = useConfiguratorStore();

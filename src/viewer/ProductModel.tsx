@@ -11,10 +11,6 @@ interface Props {
   model: ModelDefinition;
 }
 
-/**
- * Loads a product GLB and drives the printable material with a live canvas texture.
- * Updates bypass React: we subscribe to the store directly and redraw at most once per frame.
- */
 export function ProductModel({ model }: Props) {
   const store = useConfiguratorStore();
   const gltf = useGLTF(model.url);
@@ -50,7 +46,6 @@ export function ProductModel({ model }: Props) {
     return { scene, texture, compositor };
   }, [gltf, model, gl]);
 
-  // ----- live atlas -----
   const highlightRef = useRef(true);
   useEffect(() => {
     let raf = 0;
@@ -77,7 +72,6 @@ export function ProductModel({ model }: Props) {
 
   useEffect(() => () => texture.dispose(), [texture]);
 
-  // ----- frame options (package / finish) -----
   useEffect(() => {
     const apply = () => {
       const sel = store.getState().config.selections;
@@ -104,7 +98,6 @@ export function ProductModel({ model }: Props) {
     return store.subscribe((s, p) => { if (s.config.selections !== p.config.selections) apply(); });
   }, [scene, model, store, invalidate]);
 
-  // ----- picking: click a panel in 3D to edit it in 2D -----
   const down = useRef<{ x: number; y: number } | null>(null);
   const onPointerDown = (e: ThreeEvent<PointerEvent>) => { down.current = { x: e.clientX, y: e.clientY }; };
   const onPointerUp = (e: ThreeEvent<PointerEvent>) => {

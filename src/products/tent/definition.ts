@@ -1,10 +1,6 @@
 import type { ModelDefinition, PanelDefinition, PanelMapping, ProductDefinition } from '../../core/types';
 import generated from './panels.generated.json';
 
-/**
- * Custom canopy tent – pure data. Everything tent-specific about geometry comes from
- * panels.generated.json (produced by scripts/extract-panels.mjs from the GLB files).
- */
 
 const FT = 0.3048;
 const IN_PER_M = 39.3701;
@@ -64,27 +60,27 @@ const DEFAULT_FILL = '#14325c';
 
 const panels: PanelDefinition[] = [
   ...sides.map(([s, l]): PanelDefinition => ({
-    id: `roof-${s}`, label: `Roof · ${l}`, group: 'Roof', defaultFill: DEFAULT_FILL, camera: { azimuth: AZ[s], elevation: 32 },
+    id: `roof-${s}`, label: `${l} Roof`, group: 'Roof', defaultFill: DEFAULT_FILL, camera: { azimuth: AZ[s], elevation: 32 },
     defaultLayers: s === 'front' || s === 'back'
       ? [{ id: '', type: 'text', text: 'YOUR BRAND', fontFamily: 'Bebas Neue', fontWeight: 400, fontSize: 0.16, color: '#ffffff', x: 0.5, y: 0.74, rotation: 0 }]
       : [],
   })),
   ...sides.map(([s, l]): PanelDefinition => ({
-    id: `valance-${s}`, label: `Valance · ${l}`, group: 'Valance', defaultFill: '#f5b700', camera: { azimuth: AZ[s], elevation: 8 },
+    id: `valance-${s}`, label: `${l} Valance`, group: 'Valance', defaultFill: '#f5b700', camera: { azimuth: AZ[s], elevation: 8 },
     defaultLayers: s === 'front'
       ? [{ id: '', type: 'text', text: 'www.yourbrand.com', fontFamily: 'Montserrat', fontWeight: 700, fontSize: 0.3, color: '#14325c', x: 0.5, y: 0.5, rotation: 0 }]
       : [],
   })),
-  { id: 'wall-back', label: 'Side wall · Back', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: 180, elevation: 10 }, visibleWhen: { sideWalls: ['1-single', '1-double', '3-single', '3-double'] } },
-  { id: 'wall-left', label: 'Side wall · Left', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: -90, elevation: 10 }, visibleWhen: { sideWalls: ['3-single', '3-double'] } },
-  { id: 'wall-right', label: 'Side wall · Right', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: 90, elevation: 10 }, visibleWhen: { sideWalls: ['3-single', '3-double'] } },
-  { id: 'halfwall-left', label: 'Half wall · Left', group: 'Half walls', defaultFill: '#ffffff', camera: { azimuth: -90, elevation: 10 }, visibleWhen: { halfWalls: ['single', 'double'] } },
-  { id: 'halfwall-right', label: 'Half wall · Right', group: 'Half walls', defaultFill: '#ffffff', camera: { azimuth: 90, elevation: 10 }, visibleWhen: { halfWalls: ['single', 'double'] } },
+  { id: 'wall-back', label: 'Back Wall', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: 180, elevation: 10 }, visibleWhen: { sideWalls: ['1-single', '1-double', '3-single', '3-double'] } },
+  { id: 'wall-left', label: 'Left Wall', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: -90, elevation: 10 }, visibleWhen: { sideWalls: ['3-single', '3-double'] } },
+  { id: 'wall-right', label: 'Right Wall', group: 'Side walls', defaultFill: '#ffffff', camera: { azimuth: 90, elevation: 10 }, visibleWhen: { sideWalls: ['3-single', '3-double'] } },
+  { id: 'halfwall-left', label: 'Left Half Wall', group: 'Half walls', defaultFill: '#ffffff', camera: { azimuth: -90, elevation: 10 }, visibleWhen: { halfWalls: ['single', 'double'] } },
+  { id: 'halfwall-right', label: 'Right Half Wall', group: 'Half walls', defaultFill: '#ffffff', camera: { azimuth: 90, elevation: 10 }, visibleWhen: { halfWalls: ['single', 'double'] } },
 ];
 
 export const tentProduct: ProductDefinition = {
   id: 'custom-canopy-tent',
-  name: 'Custom Logo Canopy Tent',
+  name: 'Custom Canopy Tent',
   description: 'Dye-sublimation printed canopy with lifetime frame warranty. No minimums, no setup fees.',
   currency: 'USD',
   modelOption: 'size',
@@ -122,18 +118,18 @@ export const tentProduct: ProductDefinition = {
       id: 'sideWalls', label: 'Side walls', display: 'select', defaultValue: 'none',
       values: [
         { id: 'none', label: 'None' },
-        { id: '1-single', label: '(1) Side wall · single-sided print' },
-        { id: '3-single', label: '(3) Side walls · single-sided print' },
-        { id: '1-double', label: '(1) Side wall · double-sided print' },
-        { id: '3-double', label: '(3) Side walls · double-sided print' },
+        { id: '1-single', label: '1 wall, single sided' },
+        { id: '3-single', label: '3 walls, single sided' },
+        { id: '1-double', label: '1 wall, double sided' },
+        { id: '3-double', label: '3 walls, double sided' },
       ],
     },
     {
       id: 'halfWalls', label: 'Half walls (set of 2)', display: 'select', defaultValue: 'none',
       values: [
         { id: 'none', label: 'None' },
-        { id: 'single', label: 'Half walls · single-sided print' },
-        { id: 'double', label: 'Half walls · double-sided print' },
+        { id: 'single', label: 'Single sided' },
+        { id: 'double', label: 'Double sided' },
       ],
     },
     {

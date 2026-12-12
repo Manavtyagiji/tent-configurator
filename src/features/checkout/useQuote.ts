@@ -4,11 +4,6 @@ import { useConfigurator } from '../../core/react';
 import { useServices } from '../../services';
 import type { PriceQuote, PriceRequest } from '../../services/pricing/types';
 
-/**
- * Live price: builds a PriceRequest from the configuration and asks the pricing service.
- * The request only changes when something price-relevant changes (not on every drag),
- * is debounced, and stale responses are aborted.
- */
 export function useQuote() {
   const { pricing } = useServices();
   const product = useConfigurator((s) => s.product);

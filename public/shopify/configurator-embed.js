@@ -1,18 +1,6 @@
-/*!
- * Product Configurator – host page loader.
- * Drop into a Shopify theme (assets/configurator-embed.js) or any website.
- *
- *   ProductConfigurator.mount(document.getElementById('configurator'), {
- *     src: 'https://configurator.example.com/',   // where the app is hosted
- *     productId: 'custom-canopy-tent',
- *     height: 860,                                 // min height; grows on mobile (stacked layout)
- *     onChange: (state) => {},                     // live selections + total
- *     addToCart: async (payload) => {},            // optional override; default = Shopify /cart/add.js
- *   });
- *
- * The iframe cannot call the store's /cart/add.js itself (different origin), so it posts an
- * "add-to-cart" request here and this script performs it with the customer's session.
- */
+// Loader for the store page. Usage:
+//   ProductConfigurator.mount(el, { src: 'https://your-configurator-url/', productId: 'custom-canopy-tent' })
+// The iframe can't call /cart/add.js itself (different origin) so it asks this script to do it.
 (function () {
   var SOURCE = 'product-configurator';
 

@@ -5,10 +5,10 @@ import { toAjaxCartItems } from '../../services/commerce/shopifyCart';
 import { formatMoney } from './PriceSummary';
 
 const STEPS: [CheckoutStep, string][] = [
-  ['pricing', 'Confirming price with pricing API'],
+  ['pricing', 'Checking price'],
   ['saving', 'Saving configuration'],
-  ['pdf', 'Rendering previews & production PDF'],
-  ['cart', 'Sending to Shopify cart'],
+  ['pdf', 'Creating production PDF'],
+  ['cart', 'Adding to Shopify cart'],
 ];
 
 export function CheckoutDialog({ step, result, pdfUrl, error, onClose }: { step: CheckoutStep; result: CartResult | null; pdfUrl: string | null; error: string | null; onClose: () => void }) {
@@ -24,7 +24,7 @@ export function CheckoutDialog({ step, result, pdfUrl, error, onClose }: { step:
 
   return (
     <dialog ref={ref} className="dialog" onClose={onClose} onCancel={(e) => { if (step !== 'done' && step !== 'error') e.preventDefault(); }}>
-      <h2>{step === 'done' ? 'Added to cart' : step === 'error' ? 'Something went wrong' : 'Adding to cart…'}</h2>
+      <h2>{step === 'done' ? 'Added to cart' : step === 'error' ? 'Something went wrong' : 'Adding to cart...'}</h2>
       <ol className="steps">
         {STEPS.map(([s, label], i) => (
           <li key={s} className={step === 'done' || i < idx ? 'done' : i === idx ? 'current' : ''}>{label}</li>
@@ -35,7 +35,7 @@ export function CheckoutDialog({ step, result, pdfUrl, error, onClose }: { step:
         <>
           <p className="hint">
             {result.message}. Expected cart total: <strong>{formatMoney(result.request.expectedTotal, result.request.currency)}</strong>
-            {result.mode === 'mock' && ' – set VITE_SHOPIFY_STORE_DOMAIN / token or embed in a Shopify theme to send it for real.'}
+            {result.mode === 'mock' && ' (demo mode, no store connected)'}
           </p>
           <details open={result.mode === 'mock'}>
             <summary>Shopify payload ({result.request.lines.length} line items)</summary>

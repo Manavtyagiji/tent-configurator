@@ -5,10 +5,6 @@ import { BrowserAssetUploader, LocalConfigurationRepository, ObjectUrlFileStorag
 import { HttpPricingService, MockPricingService } from './pricing/PricingService';
 import type { PricingService } from './pricing/types';
 
-/**
- * Composition root. Every external dependency sits behind an interface and is chosen here
- * from environment variables – connecting the real APIs is configuration, not a rewrite.
- */
 export interface Services {
   pricing: PricingService;
   cart: CartAdapter;

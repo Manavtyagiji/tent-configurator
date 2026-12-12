@@ -9,11 +9,6 @@ export interface PdfPreview {
   dataUrl: string;
 }
 
-/**
- * Production summary PDF: everything the print shop needs, plus the machine-readable
- * configuration. It is generated client-side from the same compositor used on screen and
- * uploaded next to the order (URL stored in the `_production_pdf` line item property).
- */
 export async function generateProductionPdf(product: ProductDefinition, config: Configuration, quote: PriceQuote | null, previews: PdfPreview[]): Promise<Blob> {
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const W = 210, H = 297, M = 14;
@@ -29,7 +24,7 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
     doc.rect(0, 0, W, 24, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold').setFontSize(15).text('Production Summary', M, 11);
-    doc.setFont('helvetica', 'normal').setFontSize(9).text(`${product.name} · ${subtitle}`, M, 17.5);
+    doc.setFont('helvetica', 'normal').setFontSize(9).text(`${product.name} - ${subtitle}`, M, 17.5);
     doc.setFontSize(8).text([`Configuration: ${config.id}`, `Generated: ${created}`], W - M, 10, { align: 'right' });
     doc.setTextColor(30, 30, 30);
   };
@@ -40,7 +35,6 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
     return y + 7;
   };
 
-  // ---------------- Page 1: previews, selections, price ----------------
   header('Order overview');
   let y = 30;
   const [hero, ...rest] = previews;
@@ -96,12 +90,11 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
     doc.text(`Quantity`, px, py); doc.text(`× ${quote.quantity}`, W - M, py, { align: 'right' }); py += 4.6;
     if (quote.discount) { doc.setTextColor(5, 120, 85).text(quote.discount.label, px, py); doc.text(`−${money(quote.discount.amount)}`, W - M, py, { align: 'right' }); doc.setTextColor(30, 30, 30); py += 4.6; }
     doc.setFont('helvetica', 'bold').setFontSize(11).text('Total', px, py + 2); doc.text(money(quote.total), W - M, py + 2, { align: 'right' });
-    doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(130, 130, 130).text(`Quote ${quote.quoteId} · valid until ${new Date(quote.expiresAt).toLocaleString('en-GB')}`, px, py + 8);
+    doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(130, 130, 130).text(`Quote ${quote.quoteId}, valid until ${new Date(quote.expiresAt).toLocaleString('en-GB')}`, px, py + 8);
   } else {
     doc.text('Price unavailable', px, py);
   }
 
-  // ---------------- Panels ----------------
   doc.addPage();
   header('Artwork per panel');
   y = heading('Printed panels', 32);
@@ -134,25 +127,25 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
     doc.setFont('helvetica', 'bold').setFontSize(10).text(panel.label, tx, ty);
     doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(100, 100, 100);
     const [r, g, b] = hexToRgb(design.fill);
-    doc.text(`Print area ${mapping.printSizeIn.width}" × ${mapping.printSizeIn.height}"  ·  Background`, tx, ty + 4.6);
-    const bgX = tx + doc.getTextWidth(`Print area ${mapping.printSizeIn.width}" × ${mapping.printSizeIn.height}"  ·  Background`) + 1.5;
+    doc.text(`Print area ${mapping.printSizeIn.width}" × ${mapping.printSizeIn.height}"   Background`, tx, ty + 4.6);
+    const bgX = tx + doc.getTextWidth(`Print area ${mapping.printSizeIn.width}" × ${mapping.printSizeIn.height}"   Background`) + 1.5;
     doc.setFillColor(r, g, b).setDrawColor(150, 150, 150).rect(bgX, ty + 2.2, 3, 3, 'FD');
     doc.text(design.fill.toUpperCase(), bgX + 4.5, ty + 4.6);
     doc.setTextColor(30, 30, 30);
     ty += 10;
-    if (!design.layers.length) { doc.setTextColor(130, 130, 130).text('No artwork – solid colour', tx, ty); doc.setTextColor(30, 30, 30); }
+    if (!design.layers.length) { doc.setTextColor(130, 130, 130).text('No artwork - solid colour', tx, ty); doc.setTextColor(30, 30, 30); }
     design.layers.forEach((l, i) => {
       const pos = `at ${(l.x * 100).toFixed(0)}% / ${(l.y * 100).toFixed(0)}%${l.rotation ? `, ${l.rotation.toFixed(0)}°` : ''}`;
       let line: string;
       if (l.type === 'text') {
         const capIn = (l.fontSize * mapping.printSizeIn.height).toFixed(1);
-        line = `${i + 1}. Text "${l.text.replace(/\n/g, ' / ')}" – ${l.fontFamily} ${l.fontWeight}, ${capIn}" tall, ${l.color.toUpperCase()}${l.strokeColor && l.strokeWidth ? `, outline ${l.strokeColor.toUpperCase()}` : ''} ${pos}`;
+        line = `${i + 1}. Text "${l.text.replace(/\n/g, ' / ')}" - ${l.fontFamily} ${l.fontWeight}, ${capIn}" tall, ${l.color.toUpperCase()}${l.strokeColor && l.strokeWidth ? `, outline ${l.strokeColor.toUpperCase()}` : ''} ${pos}`;
       } else {
         const a = config.assets[l.assetId];
         const dpi = imageDpi(l, a, mapping);
         const wIn = (l.width * mapping.printSizeIn.width).toFixed(1);
-        line = `${i + 1}. Image "${a?.name ?? l.assetId}" – ${wIn}" wide, ${a?.width}×${a?.height}px (${dpi} DPI) ${pos}`;
-        if (dpi !== null && dpi < 72) warnings.push(`${panel.label}: "${a?.name}" prints at ${dpi} DPI – request higher-resolution artwork.`);
+        line = `${i + 1}. Image "${a?.name ?? l.assetId}" - ${wIn}" wide, ${a?.width}×${a?.height}px (${dpi} DPI) ${pos}`;
+        if (dpi !== null && dpi < 72) warnings.push(`${panel.label}: "${a?.name}" prints at ${dpi} DPI - request higher-resolution artwork.`);
       }
       const wrapped = doc.splitTextToSize(line, isWide ? W - 2 * M : W - M - tx);
       doc.text(wrapped, tx, ty);
@@ -161,7 +154,6 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
     y = Math.max(isWide ? ty : y + imgH, ty) + 7;
   }
 
-  // ---------------- Production notes + data ----------------
   doc.addPage();
   header('Production notes & data');
   y = heading('Prepress checks', 32);
@@ -173,7 +165,7 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
   });
   y = heading('Artwork files', y + 4);
   const used = Object.values(config.assets);
-  (used.length ? used.map((a) => `• ${a.name} – ${a.width}×${a.height}px (${a.id})`) : ['• No uploaded files']).forEach((t) => { doc.text(t, M, y); y += 5; });
+  (used.length ? used.map((a) => `• ${a.name} - ${a.width}×${a.height}px (${a.id})`) : ['• No uploaded files']).forEach((t) => { doc.text(t, M, y); y += 5; });
 
   y = heading('Machine-readable configuration', y + 4);
   const json = JSON.stringify({ ...config, assets: Object.fromEntries(Object.entries(config.assets).map(([k, a]) => [k, { ...a, src: a.src.startsWith('data:') ? '(embedded data URL omitted)' : a.src }])) }, null, 1);
@@ -188,7 +180,7 @@ export async function generateProductionPdf(product: ProductDefinition, config: 
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i);
     doc.setFont('helvetica', 'normal').setFontSize(7).setTextColor(140, 140, 140);
-    doc.text(`${product.name} · ${config.id}`, M, H - 7);
+    doc.text(`${product.name} / ${config.id}`, M, H - 7);
     doc.text(`Page ${i} / ${pages}`, W - M, H - 7, { align: 'right' });
   }
   return doc.output('blob');

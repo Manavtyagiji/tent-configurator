@@ -28,7 +28,7 @@ export function ProductViewer() {
         gl={{ preserveDrawingBuffer: true, antialias: true }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}
       >
-        <color attach="background" args={['#eef1f5']} />
+        <color attach="background" args={['#f2f0ec']} />
         <hemisphereLight args={['#ffffff', '#b9c2cf', 0.6]} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
         <directionalLight position={[-5, 4, -3]} intensity={0.5} />
@@ -45,7 +45,7 @@ export function ProductViewer() {
         <CameraRig model={model} />
       </Canvas>
       <Loader />
-      <div className="viewer-hint">Drag to orbit · scroll to zoom · click a panel to edit it</div>
+      <div className="viewer-hint">Drag to rotate, click a panel to edit</div>
     </div>
   );
 }
@@ -53,10 +53,9 @@ export function ProductViewer() {
 function Loader() {
   const { active, progress } = useProgress();
   if (!active) return null;
-  return <div className="viewer-loading"><div className="spinner" />Loading 3D model… {progress.toFixed(0)}%</div>;
+  return <div className="viewer-loading"><div className="spinner" />Loading model {progress.toFixed(0)}%</div>;
 }
 
-/** Orbit controls + "fly to selected panel" + offscreen snapshots for the PDF. */
 function CameraRig({ model }: { model: ModelDefinition }) {
   const controls = useRef<OrbitControlsImpl>(null);
   const { camera, gl, scene, invalidate, size } = useThree();

@@ -1,7 +1,6 @@
 import type { PriceQuote, PriceRequest, PricingService } from './types';
 import { handleQuoteRequest } from './mock/mockPricingApi';
 
-/** Real implementation: talks to the pricing/CRM API over HTTP. */
 export class HttpPricingService implements PricingService {
   constructor(private baseUrl: string, private headers: Record<string, string> = {}) {}
 
@@ -17,10 +16,6 @@ export class HttpPricingService implements PricingService {
   }
 }
 
-/**
- * Mock implementation with the same contract: the request is serialised exactly as it would be
- * sent over the wire and handled by a simulated backend after a network-like delay.
- */
 export class MockPricingService implements PricingService {
   constructor(private latencyMs = 220) {}
 

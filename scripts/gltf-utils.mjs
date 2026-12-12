@@ -9,7 +9,6 @@ export async function readDoc(path) {
   return io.read(path);
 }
 
-/** Returns world-space positions, uvs and triangle indices for the primitive using `materialName` on node `nodeName`. */
 export function readPrimitive(doc, nodeName, materialName) {
   const node = doc.getRoot().listNodes().find((n) => n.getName() === nodeName);
   if (!node) throw new Error(`node ${nodeName} not found`);

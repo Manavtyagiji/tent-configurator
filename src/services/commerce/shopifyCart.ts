@@ -2,17 +2,6 @@ import { visiblePanels } from '../../core/configuration';
 import type { Configuration, ProductDefinition } from '../../core/types';
 import type { PriceQuote } from '../pricing/types';
 
-/**
- * Maps a priced configuration onto Shopify cart lines.
- *
- * Strategy (works on any Shopify plan):
- *  - the base price line -> the product variant (size × package)
- *  - every other priced line -> an add-on product variant, quantity = units × product quantity
- *  - configuration id, quote id/signature and the production PDF URL travel as line item properties
- *    (keys starting with "_" are hidden from the customer in Shopify themes, visible on the order).
- * On Shopify Plus the same payload can instead be collapsed into one line by a Cart Transform
- * function that verifies `_quote_signature` – see README.
- */
 export interface CartLine {
   merchandiseId: string; // gid://shopify/ProductVariant/...
   quantity: number;
@@ -63,7 +52,6 @@ export function buildShopifyCart(product: ProductDefinition, config: Configurati
   return { configurationId: config.id, lines, expectedTotal: quote.total, currency: quote.currency };
 }
 
-/** Same cart in the Online Store AJAX API format (POST /cart/add.js) used by the theme snippet. */
 export function toAjaxCartItems(req: CartRequest) {
   return {
     items: req.lines.map((l) => ({

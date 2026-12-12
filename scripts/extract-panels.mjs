@@ -1,16 +1,6 @@
 #!/usr/bin/env node
-/**
- * Offline model analysis: derives printable panel definitions from a tent GLB.
- *
- * For every UV island of the printable fabric material we compute
- *  - which physical side it belongs to (front/back/left/right) and its type (roof/valance)
- *  - an affine transform  panel-space (unit square, upright as seen from outside) -> UV space
- *  - the panel outline (triangle for roof panels, rectangle for valances)
- *  - the aspect ratio of the panel in texture space (so 2D artwork is not distorted in 3D)
- *
- * Output is plain JSON consumed by the product definition. Re-run whenever a model changes:
- *   node scripts/extract-panels.mjs public/models/tent_5_5.glb [...more] > src/products/tent/panels.generated.json
- */
+// Finds the printable panels (uv islands) in the tent GLBs and writes their uv transforms.
+// usage: npm run extract-panels
 import { readDoc, readPrimitive } from './gltf-utils.mjs';
 
 const SIDES = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0] };
@@ -32,7 +22,6 @@ function islands(pos, uv, idx) {
   return [...groups.values()];
 }
 
-/** Solve least squares y = [a b 1]·w for w (3 unknowns) via normal equations. */
 function fit(rows, ys) {
   const A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], B = [0, 0, 0];
   rows.forEach((r, k) => { for (let i = 0; i < 3; i++) { B[i] += r[i] * ys[k]; for (let j = 0; j < 3; j++) A[i][j] += r[i] * r[j]; } });

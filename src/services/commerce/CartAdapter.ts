@@ -14,10 +14,6 @@ export interface CartAdapter {
   addToCart(req: CartRequest): Promise<CartResult>;
 }
 
-/**
- * Embedded in a Shopify theme: the iframe cannot call the store's /cart/add.js (different origin),
- * so it asks the host page, which runs public/shopify/configurator-embed.js.
- */
 export class EmbeddedThemeCartAdapter implements CartAdapter {
   readonly mode = 'embedded-theme' as const;
   constructor(private bridge: EmbedBridge) {}
@@ -28,7 +24,6 @@ export class EmbeddedThemeCartAdapter implements CartAdapter {
   }
 }
 
-/** Headless / standalone: Shopify Storefront API cartCreate, then redirect to checkout. */
 export class StorefrontCartAdapter implements CartAdapter {
   readonly mode = 'storefront-api' as const;
   constructor(private shopDomain: string, private storefrontToken: string, private apiVersion = '2025-10') {}
@@ -50,11 +45,10 @@ export class StorefrontCartAdapter implements CartAdapter {
   }
 }
 
-/** Demo adapter: shows the exact payload that would be sent to Shopify. */
 export class MockCartAdapter implements CartAdapter {
   readonly mode = 'mock' as const;
   async addToCart(req: CartRequest): Promise<CartResult> {
     await new Promise((r) => setTimeout(r, 400));
-    return { ok: true, mode: this.mode, message: 'Mock cart – this payload would be sent to Shopify', request: req };
+    return { ok: true, mode: this.mode, message: 'Demo cart', request: req };
   }
 }

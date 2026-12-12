@@ -1,8 +1,3 @@
-/**
- * Decoded image cache shared by the 2D editor, 3D texture compositor and PDF generator.
- * Rendering is synchronous; images that are still loading are skipped and a `version`
- * bump tells subscribers to re-render once they arrive.
- */
 type Listener = () => void;
 
 const cache = new Map<string, HTMLImageElement>();

@@ -1,5 +1,4 @@
-// Self-hosted web fonts: identical glyphs in the 2D editor, 3D texture and PDF previews,
-// no third-party requests (works inside a store's iframe / strict CSP).
+// self hosted so canvas text renders the same everywhere (and no google fonts request inside the iframe)
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 import '@fontsource/inter/700.css';

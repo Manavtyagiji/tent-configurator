@@ -10,10 +10,6 @@ import { useImageUpload } from './useImageUpload';
 
 const SNAP = 0.012;
 
-/**
- * Flat, upright editor for the selected panel. What you see is painted by the shared compositor
- * (exactly what the 3D texture and PDF use); Konva only supplies invisible hit boxes + handles.
- */
 export function PanelEditor2D() {
   const product = useConfigurator((s) => s.product);
   const selections = useConfigurator((s) => s.config.selections);
@@ -29,7 +25,6 @@ export function PanelEditor2D() {
   const mapping = model.panels[panelId];
   const panelDef = product.panels.find((p) => p.id === panelId)!;
 
-  // ----- fit stage to container -----
   const wrap = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 600, h: 300 });
   useLayoutEffect(() => {
@@ -43,7 +38,6 @@ export function PanelEditor2D() {
   const W = Math.max(50, Math.min(box.w - pad * 2, (box.h - pad * 2) * mapping.aspect));
   const H = W / mapping.aspect;
 
-  // ----- artwork canvas painted by the compositor -----
   const art = useMemo(() => document.createElement('canvas'), []);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const artLayer = useRef<Konva.Layer>(null);
@@ -56,7 +50,6 @@ export function PanelEditor2D() {
     artLayer.current?.batchDraw();
   }, [art, design, assets, W, H, dpr, imgVersion]);
 
-  // ----- selection / transformer -----
   const tr = useRef<Konva.Transformer>(null);
   const nodes = useRef(new Map<string, Konva.Rect>());
   const selected = design.layers.find((l) => l.id === selectedLayerId) ?? null;
@@ -104,8 +97,8 @@ export function PanelEditor2D() {
     <div className="editor2d" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
       <div className="editor2d-bar">
         <strong>{panelDef.label}</strong>
-        <span className="muted">2D artwork · {mapping.printSizeIn.width}" × {mapping.printSizeIn.height}" print area</span>
-        <span className="muted hide-sm">Drop an image here to add it</span>
+        <span className="muted">{mapping.printSizeIn.width}" x {mapping.printSizeIn.height}"</span>
+        <span className="muted hide-sm">(you can drop an image here)</span>
       </div>
       <div className="editor2d-stage" ref={wrap}>
         <Stage
@@ -123,11 +116,11 @@ export function PanelEditor2D() {
                 ctx.rect(-pad, -pad, W + pad * 2, H + pad * 2);
                 outline.forEach((v, i) => (i % 2 === 0 ? (i === 0 ? ctx.moveTo(v, outline[i + 1]) : ctx.lineTo(v, outline[i + 1])) : null));
                 ctx.closePath();
-                ctx.fillStyle = 'rgba(238,241,245,0.92)';
+                ctx.fillStyle = 'rgba(233,230,224,0.94)';
                 ctx.fill('evenodd');
               }}
             />
-            <Line points={outline} closed stroke="#94a3b8" strokeWidth={1} dash={[4, 4]} listening={false} />
+            <Line points={outline} closed stroke="#a39d93" strokeWidth={1} dash={[4, 4]} listening={false} />
           </KLayer>
           <KLayer x={pad} y={pad}>
             {design.layers.map((l) => {
@@ -146,7 +139,7 @@ export function PanelEditor2D() {
                   fill="rgba(0,0,0,0.001)"
                   stroke={l.id === selectedLayerId ? undefined : 'rgba(59,130,246,0.0)'}
                   draggable={!l.locked}
-                  onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = l.locked ? 'default' : 'move'; (e.target as Konva.Rect).stroke('rgba(59,130,246,.6)'); }}
+                  onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = l.locked ? 'default' : 'move'; (e.target as Konva.Rect).stroke('rgba(232,89,12,.6)'); }}
                   onMouseLeave={(e) => { e.target.getStage()!.container().style.cursor = ''; (e.target as Konva.Rect).stroke(''); }}
                   onMouseDown={() => selectLayer(l.id)}
                   onTap={() => selectLayer(l.id)}
@@ -169,8 +162,8 @@ export function PanelEditor2D() {
               rotationSnapTolerance={4}
               anchorSize={9}
               anchorCornerRadius={5}
-              borderStroke="#3b82f6"
-              anchorStroke="#3b82f6"
+              borderStroke="#e8590c"
+              anchorStroke="#e8590c"
               flipEnabled={false}
               boundBoxFunc={(oldB, newB) => (newB.width < 8 || newB.height < 6 ? oldB : newB)}
             />

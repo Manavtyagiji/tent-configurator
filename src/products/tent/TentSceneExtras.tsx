@@ -7,10 +7,6 @@ import { imageCache } from '../../core/render/imageCache';
 import { useConfigurator, useConfiguratorStore } from '../../core/react';
 import type { ModelDefinition, PanelId } from '../../core/types';
 
-/**
- * Tent-specific scene extension: side walls and half walls are not part of the GLB, so they
- * are generated planes with their own canvas textures – still rendered by the shared compositor.
- */
 export function TentSceneExtras({ model }: { model: ModelDefinition }) {
   const product = useConfigurator((s) => s.product);
   const selections = useConfigurator((s) => s.config.selections);
@@ -67,7 +63,7 @@ function WallMesh({ panelId, model }: { panelId: PanelId; model: ModelDefinition
       if (s.config.panels[panelId] !== p.config.panels[panelId] || s.config.assets !== p.config.assets || s.selectedPanelId !== p.selectedPanelId) schedule();
     });
     const u2 = imageCache.subscribe(schedule);
-    // snapshot mode toggles highlight off via a DOM event (keeps the viewer API product-agnostic)
+    // hide the selection outline while taking PDF snapshots
     const onSnap = (e: Event) => { selectedRef.current = !(e as CustomEvent<boolean>).detail; draw(); };
     window.addEventListener('configurator:snapshot-mode', onSnap);
     return () => { u1(); u2(); cancelAnimationFrame(raf); window.removeEventListener('configurator:snapshot-mode', onSnap); };

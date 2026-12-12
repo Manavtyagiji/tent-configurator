@@ -1,10 +1,3 @@
-/**
- * postMessage protocol between the configurator (inside an <iframe>) and the host page
- * (e.g. a Shopify product template). All messages: { source: 'product-configurator', type, requestId?, payload }.
- *
- * iframe -> host : ready | resize | change | add-to-cart (request) | pdf-ready
- * host -> iframe : load-configuration | set-options | cart-result (response to add-to-cart)
- */
 export const MSG_SOURCE = 'product-configurator';
 
 export type EmbedMessage = { source: typeof MSG_SOURCE; type: string; requestId?: string; payload?: unknown };
@@ -15,9 +8,6 @@ export class EmbedBridge {
   private handlers = new Map<string, Set<(payload: unknown, msg: EmbedMessage) => void>>();
   private pending = new Map<string, { resolve: (v: unknown) => void; reject: (e: Error) => void; timer: number }>();
 
-  /**
-   * @param allowedOrigins host origins allowed to talk to us. '*' only for local development.
-   */
   constructor(private allowedOrigins: string[]) {
     this.embedded = typeof window !== 'undefined' && window.parent !== window;
     const params = new URLSearchParams(location.search);
@@ -69,7 +59,6 @@ export class EmbedBridge {
     return () => void this.handlers.get(type)?.delete(handler);
   }
 
-  /** Lets the host size the iframe to its content. */
   observeHeight(el: HTMLElement) {
     if (!this.embedded) return () => {};
     const ro = new ResizeObserver(() => this.post('resize', { height: Math.ceil(el.scrollHeight) }));

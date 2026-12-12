@@ -2,11 +2,6 @@ import { createStore } from 'zustand/vanilla';
 import type { Asset, Configuration, Layer, OptionId, OptionValueId, PanelId, ProductDefinition } from './types';
 import { createDefaultConfiguration, normalizeSelections, parseConfiguration, uid, visiblePanels } from './configuration';
 
-/**
- * Product-agnostic configurator state. One store per configurator instance.
- * The Configuration object is immutable: every edit produces a new object, which lets
- * renderers diff by reference and gives us undo/redo for free.
- */
 export interface ConfiguratorState {
   product: ProductDefinition;
   config: Configuration;
@@ -22,7 +17,6 @@ export interface ConfiguratorState {
   setPanelFill(id: PanelId, fill: string): void;
   addTextLayer(panelId: PanelId, text?: string): void;
   addImageLayer(panelId: PanelId, asset: Asset): void;
-  /** transient=true while dragging: no history entry (call beginGesture first) */
   updateLayer(panelId: PanelId, layerId: string, patch: Partial<Layer>, transient?: boolean): void;
   beginGesture(): void;
   removeLayer(panelId: PanelId, layerId: string): void;
@@ -36,7 +30,6 @@ export interface ConfiguratorState {
 }
 
 const HISTORY_LIMIT = 60;
-/** Rapid repeated edits of the same property (slider drags, typing) collapse into one undo step. */
 const COALESCE_MS = 600;
 
 export function createConfiguratorStore(product: ProductDefinition, initial?: Configuration) {
@@ -49,7 +42,6 @@ export function createConfiguratorStore(product: ProductDefinition, initial?: Co
       lastEdit = { key, t: now };
       return same;
     };
-    /** Apply a change, recording history unless transient. */
     const commit = (next: Omit<Configuration, 'updatedAt'>, transient = false) => {
       const { config: prev, past } = get();
       set({

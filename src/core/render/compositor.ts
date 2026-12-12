@@ -1,13 +1,6 @@
 import type { Asset, ImageLayer, Layer, PanelDesign, PanelMapping, TextLayer } from '../types';
 import { imageCache } from './imageCache';
 
-/**
- * Single source of truth for how artwork looks. The 2D editor, the 3D texture atlas and the
- * production PDF all render panels through these functions, so they can never disagree.
- *
- * Panel space: unit square (0..1, 0..1), x to the right, y down, upright as seen from outside.
- * Pixel space: W x H canvas pixels for that unit square.
- */
 
 const DEG = Math.PI / 180;
 
@@ -21,7 +14,6 @@ function mctx() {
   return measureCtx;
 }
 
-/** Size of a layer's unrotated box in pixels (for hit boxes, transformer and layout). */
 export function measureLayer(layer: Layer, assets: Record<string, Asset>, w: number, h: number): { width: number; height: number } {
   if (layer.type === 'image') {
     const a = assets[layer.assetId];
@@ -71,15 +63,11 @@ function drawImage(ctx: CanvasRenderingContext2D, l: ImageLayer, assets: Record<
   const img = imageCache.get(a.src);
   const width = l.width * w;
   const height = (width * a.height) / a.width;
-  if (!img) return; // still loading – imageCache will trigger a re-render
+  if (!img) return; // still loading - imageCache will trigger a re-render
   if (l.flipX) ctx.scale(-1, 1);
   ctx.drawImage(img, -width / 2, -height / 2, width, height);
 }
 
-/**
- * Paints a panel design into ctx. The current transform must map panel pixels (0..w, 0..h).
- * `bleed` (px) extends the background beyond the panel so texture seams never show.
- */
 export function paintPanel(ctx: CanvasRenderingContext2D, design: PanelDesign, assets: Record<string, Asset>, w: number, h: number, bleed = 0) {
   ctx.fillStyle = design.fill;
   ctx.fillRect(-bleed, -bleed, w + bleed * 2, h + bleed * 2);
@@ -93,7 +81,6 @@ export function paintPanel(ctx: CanvasRenderingContext2D, design: PanelDesign, a
   }
 }
 
-/** Renders a panel to a fresh canvas – used for PDF and thumbnails. */
 export function renderPanelToCanvas(design: PanelDesign, mapping: PanelMapping, assets: Record<string, Asset>, width: number, opts: { clip?: boolean } = {}) {
   const w = Math.round(width);
   const h = Math.round(width / mapping.aspect);
@@ -111,7 +98,6 @@ export function renderPanelToCanvas(design: PanelDesign, mapping: PanelMapping, 
   return c;
 }
 
-/** Effective print resolution of an image layer (dots per inch on the finished product). */
 export function imageDpi(layer: ImageLayer, asset: Asset | undefined, mapping: PanelMapping): number | null {
   if (!asset) return null;
   const printedWidthIn = layer.width * mapping.printSizeIn.width;

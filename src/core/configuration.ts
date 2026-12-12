@@ -9,7 +9,6 @@ export function matches(condition: Condition | undefined, selections: Selections
   return Object.entries(condition).every(([opt, values]) => values.includes(selections[opt]));
 }
 
-/** Values that are currently not selectable for an option, with the reason. */
 export function disabledValues(product: ProductDefinition, selections: Selections, option: OptionId): Map<OptionValueId, string> {
   const out = new Map<OptionValueId, string>();
   for (const rule of product.rules) {
@@ -20,7 +19,6 @@ export function disabledValues(product: ProductDefinition, selections: Selection
   return out;
 }
 
-/** Make selections valid: unknown/disabled values fall back to the first allowed value. Idempotent. */
 export function normalizeSelections(product: ProductDefinition, input: Selections): Selections {
   const sel: Selections = {};
   for (const g of product.options) sel[g.id] = g.values.some((v) => v.id === input[g.id]) ? input[g.id] : g.defaultValue;
@@ -59,7 +57,6 @@ export function createDefaultConfiguration(product: ProductDefinition): Configur
   };
 }
 
-/** Assets referenced by at least one layer on a visible panel (what actually gets printed). */
 export function usedAssetIds(product: ProductDefinition, config: Configuration): Set<string> {
   const ids = new Set<string>();
   for (const p of visiblePanels(product, config.selections)) {
@@ -68,7 +65,6 @@ export function usedAssetIds(product: ProductDefinition, config: Configuration):
   return ids;
 }
 
-/** Customisation summary sent to the pricing API – the API, not the UI, decides what it costs. */
 export interface CustomizationSummary {
   panels: { id: string; group: string; layerCount: number; textLayers: number; imageLayers: number; customFill: boolean }[];
   uniqueImages: number;
@@ -90,7 +86,6 @@ export function summarizeCustomization(product: ProductDefinition, config: Confi
   return { panels, uniqueImages: usedAssetIds(product, config).size };
 }
 
-/** Validates and migrates externally supplied configuration JSON (e.g. from the embedding page or a saved design). */
 export function parseConfiguration(product: ProductDefinition, raw: unknown): Configuration {
   if (!raw || typeof raw !== 'object') throw new Error('Configuration must be an object');
   const c = raw as Partial<Configuration>;

@@ -6,16 +6,11 @@ import type { CartResult } from '../../services/commerce/CartAdapter';
 import { buildShopifyCart } from '../../services/commerce/shopifyCart';
 import { DEFAULT_CAPTURE_VIEWS, viewerApi } from '../../viewer/viewerApi';
 
-// jsPDF is large – load it only when a PDF is actually produced
+// jsPDF is large - load it only when a PDF is actually produced
 const loadPdf = () => import('../../services/pdf/productionPdf').then((m) => m.generateProductionPdf);
 
 export type CheckoutStep = 'idle' | 'pricing' | 'saving' | 'pdf' | 'cart' | 'done' | 'error';
 
-/**
- * Add-to-cart orchestration:
- *  1. re-quote (never trust a price shown earlier)  2. persist the configuration
- *  3. render previews + production PDF, upload it   4. map to Shopify lines and hand to the cart adapter
- */
 export function useCheckout() {
   const services = useServices();
   const store = useConfiguratorStore();

@@ -6,7 +6,6 @@ export interface CaptureView {
   elevation: number;
 }
 
-/** Imperative handle the 3D viewer registers so non-3D code (PDF, cart) can grab renders. */
 export interface ViewerHandle {
   capture(views: CaptureView[], width?: number): Promise<PdfPreview[]>;
 }

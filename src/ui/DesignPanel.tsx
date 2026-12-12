@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, Copy, ImagePlus, Image as ImageIcon, Trash2, Type } from 'lucide-react';
 import { useRef } from 'react';
 import { activeModel, visiblePanels } from '../core/configuration';
 import { imageDpi } from '../core/render/compositor';
@@ -7,7 +8,6 @@ import { useImageUpload } from '../editor/useImageUpload';
 import { ColorField } from './ColorField';
 import { toast } from './toast';
 
-/** Right-hand panel: background, layers list and properties of the selected layer. */
 export function DesignPanel() {
   const product = useConfigurator((s) => s.product);
   const selections = useConfigurator((s) => s.config.selections);
@@ -30,32 +30,32 @@ export function DesignPanel() {
         <h2 className="card-title">{panel.label}</h2>
         <ColorField label="Background colour" value={design.fill} presets={product.colorPresets} onChange={(c) => st.setPanelFill(panelId, c)} />
         <div className="btn-row">
-          <button type="button" className="btn" onClick={() => st.addTextLayer(panelId)}>＋ Text</button>
-          <button type="button" className="btn" onClick={() => fileInput.current?.click()}>＋ Image / logo</button>
+          <button type="button" className="btn" onClick={() => st.addTextLayer(panelId)}><Type size={15} />Add text</button>
+          <button type="button" className="btn" onClick={() => fileInput.current?.click()}><ImagePlus size={15} />Upload logo</button>
           <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(panelId, f); e.target.value = ''; }} />
         </div>
         {sameGroup.length > 0 && (
           <button type="button" className="btn btn-ghost btn-block" onClick={() => { st.copyPanelTo(panelId, sameGroup); toast(`Design copied to all ${panel.group.toLowerCase()} panels`, 'success'); }}>
-            Apply this design to all {panel.group.toLowerCase()} panels
+            Copy to all {panel.group.toLowerCase()} panels
           </button>
         )}
       </section>
 
       <section className="card">
-        <h2 className="card-title">Layers <span className="muted">· top to bottom</span></h2>
-        {design.layers.length === 0 && <p className="hint">No artwork yet. Add text or upload your logo.</p>}
+        <h2 className="card-title">Layers</h2>
+        {design.layers.length === 0 && <p className="hint">Nothing on this panel yet.</p>}
         <ul className="layer-list">
           {[...design.layers].reverse().map((l) => (
             <li key={l.id} className={l.id === selectedLayerId ? 'active' : ''}>
               <button type="button" className="layer-name" onClick={() => st.selectLayer(l.id)}>
-                <span className="layer-icon">{l.type === 'text' ? 'T' : '▣'}</span>
+                <span className="layer-icon">{l.type === 'text' ? <Type size={13} /> : <ImageIcon size={13} />}</span>
                 <span className="ellipsis">{l.type === 'text' ? l.text || '(empty)' : assets[l.assetId]?.name ?? 'Image'}</span>
               </button>
               <span className="layer-actions">
-                <button type="button" title="Bring forward" aria-label="Bring forward" onClick={() => st.moveLayer(panelId, l.id, 1)}>↑</button>
-                <button type="button" title="Send backward" aria-label="Send backward" onClick={() => st.moveLayer(panelId, l.id, -1)}>↓</button>
-                <button type="button" title="Duplicate" aria-label="Duplicate" onClick={() => st.duplicateLayer(panelId, l.id)}>⧉</button>
-                <button type="button" title="Delete" aria-label="Delete" onClick={() => st.removeLayer(panelId, l.id)}>✕</button>
+                <button type="button" title="Bring forward" aria-label="Bring forward" onClick={() => st.moveLayer(panelId, l.id, 1)}><ArrowUp size={14} /></button>
+                <button type="button" title="Send backward" aria-label="Send backward" onClick={() => st.moveLayer(panelId, l.id, -1)}><ArrowDown size={14} /></button>
+                <button type="button" title="Duplicate" aria-label="Duplicate" onClick={() => st.duplicateLayer(panelId, l.id)}><Copy size={14} /></button>
+                <button type="button" title="Delete" aria-label="Delete" onClick={() => st.removeLayer(panelId, l.id)}><Trash2 size={14} /></button>
               </span>
             </li>
           ))}
@@ -64,7 +64,7 @@ export function DesignPanel() {
 
       {selected && (
         <section className="card">
-          <h2 className="card-title">{selected.type === 'text' ? 'Text' : 'Image'} properties</h2>
+          <h2 className="card-title">{selected.type === 'text' ? 'Text' : 'Image'}</h2>
           {selected.type === 'text'
             ? <TextProps layer={selected} onChange={(p) => st.updateLayer(panelId, selected.id, p)} />
             : <ImageProps layer={selected} mapping={mapping} onChange={(p) => st.updateLayer(panelId, selected.id, p)} />}
@@ -115,10 +115,10 @@ function ImageProps({ layer, mapping, onChange }: { layer: ImageLayer; mapping: 
   const dpi = imageDpi(layer, asset, mapping);
   return (
     <>
-      <p className="hint">{asset?.name} · {asset?.width}×{asset?.height}px</p>
+      <p className="hint">{asset?.name} ({asset?.width}x{asset?.height})</p>
       {dpi !== null && (
         <p className={`dpi ${dpi < 72 ? 'bad' : dpi < 150 ? 'ok' : 'good'}`}>
-          Print resolution: {dpi} DPI {dpi < 72 ? '– too low, upload a larger file' : dpi < 150 ? '– acceptable' : '– great'}
+          {dpi} DPI at print size{dpi < 72 ? ', too low - please use a bigger file' : dpi < 150 ? ', ok' : ''}
         </p>
       )}
       <Slider label="Width" value={layer.width} min={0.03} max={1.2} step={0.005} onChange={(v) => onChange({ width: v })} format={(v) => `${Math.round(v * 100)}%`} />
@@ -136,8 +136,8 @@ function TransformProps({ layer, onChange }: { layer: Layer; onChange: (p: Parti
         <Slider label="Vertical" value={layer.y} min={0} max={1} step={0.005} onChange={(v) => onChange({ y: v })} format={(v) => `${Math.round(v * 100)}%`} />
       </div>
       <div className="btn-row">
-        <button type="button" className="btn btn-sm" onClick={() => onChange({ x: 0.5 })}>Center horizontally</button>
-        <button type="button" className="btn btn-sm" onClick={() => onChange({ y: 0.5 })}>Center vertically</button>
+        <button type="button" className="btn btn-sm" onClick={() => onChange({ x: 0.5 })}>Center X</button>
+        <button type="button" className="btn btn-sm" onClick={() => onChange({ y: 0.5 })}>Center Y</button>
       </div>
     </>
   );

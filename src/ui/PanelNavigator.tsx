@@ -1,7 +1,6 @@
 import { visiblePanels } from '../core/configuration';
 import { useConfigurator, useConfiguratorStore } from '../core/react';
 
-/** Lists every customisable section; selecting one syncs the 2D editor and flies the 3D camera to it. */
 export function PanelNavigator() {
   const product = useConfigurator((s) => s.product);
   const selections = useConfigurator((s) => s.config.selections);
@@ -13,7 +12,7 @@ export function PanelNavigator() {
 
   return (
     <section className="card nav-card">
-      <h2 className="card-title">Panels <span className="muted">· customise each section</span></h2>
+      <h2 className="card-title">Panels</h2>
       {groups.map((g) => (
         <div key={g} className="panel-group">
           <div className="panel-group-label">{g}</div>
@@ -23,7 +22,7 @@ export function PanelNavigator() {
               return (
                 <button key={p.id} type="button" className={`panel-chip ${p.id === selected ? 'active' : ''}`} onClick={() => selectPanel(p.id)} aria-pressed={p.id === selected}>
                   <span className="swatch sm" style={{ background: d.fill }} />
-                  {p.label.split('·').pop()?.trim()}
+                  {p.label.split(' ')[0]}
                   {d.layers.length > 0 && <span className="badge">{d.layers.length}</span>}
                 </button>
               );
