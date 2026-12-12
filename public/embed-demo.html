@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Embed demo – host store page</title>
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #faf7f2; color: #1d1d1f; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: #1d1d1f; color: #fff; }
+    .topbar b { letter-spacing: .08em; }
+    .cart-btn { background: #fff; color: #1d1d1f; border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 24px 28px 60px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+    .intro h1 { margin: 0 0 6px; font-size: 26px; }
+    .intro p { margin: 0; color: #666; max-width: 720px; }
+    .live { background: #fff; border: 1px solid #e7e1d6; border-radius: 12px; padding: 10px 16px; font-size: 14px; }
+    .live strong { font-size: 20px; display: block; }
+    .frame { border: 1px solid #e7e1d6; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.06); }
+    .note { font-size: 13px; color: #777; margin-top: 14px; }
+    .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 92vw); background: #fff; box-shadow: -20px 0 60px rgba(0,0,0,.2); transform: translateX(105%); transition: transform .25s; z-index: 10; display: flex; flex-direction: column; }
+    .drawer.open { transform: none; }
+    .drawer header { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; border-bottom: 1px solid #eee; }
+    .drawer .items { flex: 1; overflow: auto; padding: 10px 20px; }
+    .item { border-bottom: 1px solid #f0f0f0; padding: 10px 0; font-size: 13px; }
+    .item b { display: block; margin-bottom: 4px; }
+    .item small { color: #888; display: block; }
+    .drawer footer { padding: 16px 20px; border-top: 1px solid #eee; }
+    .close { background: none; border: 0; font-size: 22px; cursor: pointer; }
+    code { background: #f2eee6; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="topbar"><b>DEMO STORE</b><button class="cart-btn" id="cartBtn">Cart (0)</button></div>
+  <div class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Custom Logo Canopy Tent</h1>
+        <p>This page simulates a store product page. The configurator below runs in an <code>&lt;iframe&gt;</code> and talks to this page through
+          <code>postMessage</code> (see <code>shopify/configurator-embed.js</code>). On a real Shopify theme, "Add to cart" calls <code>/cart/add.js</code>; here a mock cart drawer shows what would be added.</p>
+      </div>
+      <div class="live">Live price from the iframe<strong data-configurator-price>—</strong><span id="sel" style="color:#888;font-size:12px"></span></div>
+    </div>
+    <div class="frame" id="configurator"></div>
+    <p class="note">Host → iframe commands work too: <button id="preset">Load "8×8 + 3 walls, black frame" preset</button></p>
+  </div>
+
+  <aside class="drawer" id="drawer" aria-label="Cart">
+    <header><strong>Your cart</strong><button class="close" id="closeDrawer" aria-label="Close">×</button></header>
+    <div class="items" id="items"></div>
+    <footer><small>Line items exactly as sent to <code>/cart/add.js</code> – hidden "_" properties carry the configuration id, quote signature and production PDF URL.</small></footer>
+  </aside>
+
+  <script src="./shopify/configurator-embed.js"></script>
+  <script>
+    var cart = [];
+    var drawer = document.getElementById('drawer');
+    document.getElementById('cartBtn').onclick = function () { drawer.classList.add('open'); };
+    document.getElementById('closeDrawer').onclick = function () { drawer.classList.remove('open'); };
+
+    function render() {
+      document.getElementById('cartBtn').textContent = 'Cart (' + cart.reduce(function (s, i) { return s + i.quantity; }, 0) + ')';
+      document.getElementById('items').innerHTML = cart.map(function (i) {
+        var props = Object.keys(i.properties).map(function (k) {
+          var v = String(i.properties[k]);
+          return '<small>' + k + ': ' + (v.length > 60 ? v.slice(0, 60) + '…' : v) + '</small>';
+        }).join('');
+        return '<div class="item"><b>Variant ' + i.id + ' × ' + i.quantity + '</b>' + props + '</div>';
+      }).join('');
+    }
+
+    var handle = ProductConfigurator.mount(document.getElementById('configurator'), {
+      src: './index.html',
+      productId: 'custom-canopy-tent',
+      height: 860,
+      onChange: function (s) {
+        document.querySelector('[data-configurator-price]').textContent = new Intl.NumberFormat('en-US', { style: 'currency', currency: s.currency }).format(s.total);
+        document.getElementById('sel').textContent = s.selections.size + ' · ' + s.selections.package + ' · walls: ' + s.selections.sideWalls;
+      },
+      // Mock of Shopify's /cart/add.js for this static demo
+      addToCart: function (payload) {
+        return new Promise(function (resolve) {
+          setTimeout(function () {
+            cart = cart.concat(payload.items);
+            render();
+            drawer.classList.add('open');
+            resolve({ message: 'Added to the host page cart' });
+          }, 300);
+        });
+      },
+    });
+    document.getElementById('preset').onclick = function () {
+      handle.setOptions({ size: '8x8', frameColor: 'black', sideWalls: '3-single' });
+    };
+  </script>
+</body>
+</html>
