@@ -116,11 +116,11 @@ export function PanelEditor2D() {
                 ctx.rect(-pad, -pad, W + pad * 2, H + pad * 2);
                 outline.forEach((v, i) => (i % 2 === 0 ? (i === 0 ? ctx.moveTo(v, outline[i + 1]) : ctx.lineTo(v, outline[i + 1])) : null));
                 ctx.closePath();
-                ctx.fillStyle = 'rgba(233,230,224,0.94)';
+                ctx.fillStyle = 'rgba(13,15,20,0.92)';
                 ctx.fill('evenodd');
               }}
             />
-            <Line points={outline} closed stroke="#a39d93" strokeWidth={1} dash={[4, 4]} listening={false} />
+            <Line points={outline} closed stroke="#3a4250" strokeWidth={1} dash={[4, 4]} listening={false} />
           </KLayer>
           <KLayer x={pad} y={pad}>
             {design.layers.map((l) => {
@@ -139,7 +139,7 @@ export function PanelEditor2D() {
                   fill="rgba(0,0,0,0.001)"
                   stroke={l.id === selectedLayerId ? undefined : 'rgba(59,130,246,0.0)'}
                   draggable={!l.locked}
-                  onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = l.locked ? 'default' : 'move'; (e.target as Konva.Rect).stroke('rgba(232,89,12,.6)'); }}
+                  onMouseEnter={(e) => { e.target.getStage()!.container().style.cursor = l.locked ? 'default' : 'move'; (e.target as Konva.Rect).stroke('rgba(79,140,255,.7)'); }}
                   onMouseLeave={(e) => { e.target.getStage()!.container().style.cursor = ''; (e.target as Konva.Rect).stroke(''); }}
                   onMouseDown={() => selectLayer(l.id)}
                   onTap={() => selectLayer(l.id)}
@@ -162,8 +162,8 @@ export function PanelEditor2D() {
               rotationSnapTolerance={4}
               anchorSize={9}
               anchorCornerRadius={5}
-              borderStroke="#e8590c"
-              anchorStroke="#e8590c"
+              borderStroke="#4f8cff"
+              anchorStroke="#4f8cff"
               flipEnabled={false}
               boundBoxFunc={(oldB, newB) => (newB.width < 8 || newB.height < 6 ? oldB : newB)}
             />

@@ -26,8 +26,8 @@ export default function App({ embedded }: { embedded: boolean }) {
       <Header onAddToCart={checkout.addToCart} onDownloadPdf={async () => { try { await checkout.downloadPdf(); } catch (e) { toast(`PDF failed: ${(e as Error).message}`, 'error'); } }} busy={checkout.step !== 'idle' && checkout.step !== 'done' && checkout.step !== 'error'} />
       <main className="layout">
         <aside className="sidebar sidebar-left">
-          <PanelNavigator />
           <OptionsPanel />
+          <PanelNavigator />
         </aside>
         <section className="workspace">
           <div className="workspace-3d">

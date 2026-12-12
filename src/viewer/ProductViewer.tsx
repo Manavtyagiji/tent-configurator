@@ -28,8 +28,8 @@ export function ProductViewer() {
         gl={{ preserveDrawingBuffer: true, antialias: true }}
         onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; }}
       >
-        <color attach="background" args={['#f2f0ec']} />
-        <hemisphereLight args={['#ffffff', '#b9c2cf', 0.6]} />
+        <color attach="background" args={['#111318']} />
+        <hemisphereLight args={['#ffffff', '#3a4250', 0.9]} />
         <directionalLight position={[4, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
         <directionalLight position={[-5, 4, -3]} intensity={0.5} />
         <Environment resolution={128} frames={1} environmentIntensity={1.2}>

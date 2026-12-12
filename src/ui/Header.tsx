@@ -47,7 +47,7 @@ export function Header({ onAddToCart, onDownloadPdf, busy }: Props) {
         </svg>
         <div>
           <h1>{product.name}</h1>
-          <p className="hide-sm">Design studio</p>
+          <p className="hide-sm">3D design studio</p>
         </div>
       </div>
       <div className="header-tools">

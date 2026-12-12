@@ -6,7 +6,7 @@ export function PriceSummary() {
   const { quote, loading, error } = useLiveQuote();
   return (
     <section className="card price-card">
-      <h2 className="card-title">Price {loading && <span className="muted live on">updating...</span>}</h2>
+      <h2 className="card-title">Estimated price {loading && <span className="muted live on">updating...</span>}</h2>
       {error && <p className="dpi bad">{error}</p>}
       {quote && (
         <div className={loading ? 'stale' : ''}>
