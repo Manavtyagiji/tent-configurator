@@ -1,0 +1,38 @@
+{% comment %}
+  sections/product-configurator.liquid
+  Embeds the configurator on a product template. Upload configurator-embed.js to /assets.
+  The configurator is hosted separately (Vercel/Netlify/CDN) – set its URL in the section settings.
+{% endcomment %}
+<div class="page-width product-configurator-section">
+  <div id="product-configurator-{{ section.id }}"></div>
+</div>
+
+<script src="{{ 'configurator-embed.js' | asset_url }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    ProductConfigurator.mount(document.getElementById('product-configurator-{{ section.id }}'), {
+      src: {{ section.settings.app_url | json }},
+      productId: {{ section.settings.configurator_product_id | default: 'custom-canopy-tent' | json }},
+      height: {{ section.settings.height | default: 860 }},
+      onChange: function (state) {
+        // e.g. keep the theme's price element in sync
+        var el = document.querySelector('[data-configurator-price]');
+        if (el) el.textContent = new Intl.NumberFormat({{ request.locale.iso_code | json }}, { style: 'currency', currency: state.currency }).format(state.total);
+      }
+    });
+    // Open the cart drawer after a successful add (theme specific)
+    document.addEventListener('product-configurator:added', function () { window.location.href = {{ routes.cart_url | json }}; });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Product configurator",
+  "settings": [
+    { "type": "url", "id": "app_url", "label": "Configurator URL" },
+    { "type": "text", "id": "configurator_product_id", "label": "Configurator product id", "default": "custom-canopy-tent" },
+    { "type": "range", "id": "height", "label": "Height (desktop)", "min": 600, "max": 1200, "step": 20, "unit": "px", "default": 860 }
+  ],
+  "presets": [{ "name": "Product configurator" }]
+}
+{% endschema %}
